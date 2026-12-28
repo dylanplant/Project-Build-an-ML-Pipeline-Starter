@@ -2,6 +2,19 @@
  
 [GitHub repository](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter)
 
+[Public W&B project](https://wandb.ai/dplantfootball-wgu/nyc_airbnb) · [Verified MLflow run on release 1.0.1](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52368420810/attempts/2)
+
+## Tracked results
+
+All six data checks passed for each sample. The 18 W&B runs include four training configurations and a separate test evaluation per sample. Both validation comparisons favored 200 trees and a maximum depth of 50.
+
+|Sample|Selected export|Validation MAE|Held-out MAE|
+|---|---|---:|---:|
+|1|v3|$34.18|[$33.85](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/runs/yjh14duh)|
+|2|v7|$32.43|[$33.67](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/runs/6td82p9w)|
+
+Release 1.0.0 included the geographic filter. Version 1.0.1 automated tracking, reference assignment, selection and testing. The first cleaned sample is the reference and the second sample's winning export carries the prod alias.
+
 ## Results from local runs
 The first sample retained 19,001 of 20,000 listings. The second retained 46,427 of 48,895. Both passed six local assertions, including the distribution comparison against sample 1. The price window is $10 to $350 inclusive. Longitude is restricted to −74.25 through −73.50 and latitude to 40.5 through 41.2.
 
@@ -33,3 +46,5 @@ Run **Tracked NYC release** from GitHub Actions on the desired release tag with 
 The workflow logs the raw and cleaned artifacts to nyc_airbnb. It assigns the reference alias only on the first sample, validates each sample, trains four candidates and assigns prod using the lowest validation MAE before testing. The second sample refreshes the model while retaining the initial reference distribution. Hosted metrics should be checked separately from the local results above.
 
 Starter and datasets: https://github.com/udacity/Project-Build-an-ML-Pipeline-Starter
+
+AI assistance: ChatGPT (Codex) implemented the pipeline and analysis using the Udacity starter, configured the workflows, executed validation and drafted the documentation.
