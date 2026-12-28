@@ -8,7 +8,7 @@ import os
 import shutil
 import matplotlib.pyplot as plt
 
-import mlflow
+# MLflow and W&B are needed only for tracked runs.
 import json
 
 import pandas as pd
@@ -19,7 +19,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OrdinalEncoder, FunctionTransformer, OneHotEncoder
 
-import wandb
+
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import Pipeline, make_pipeline
@@ -39,6 +39,7 @@ logger = logging.getLogger()
 
 
 def go(args):
+    import wandb, mlflow
 
     run = wandb.init(job_type="train_random_forest")
     run.config.update(args)
@@ -73,7 +74,7 @@ def go(args):
 
     ######################################
     # Fit the pipeline sk_pipe by calling the .fit method on X_train and y_train
-    # YOUR CODE HERE
+    sk_pipe.fit(X_train, y_train)
     ######################################
 
     # Compute r2 and MAE
@@ -96,7 +97,7 @@ def go(args):
     # Save the sk_pipe pipeline as a mlflow.sklearn model in the directory "random_forest_dir"
     # HINT: use mlflow.sklearn.save_model
     mlflow.sklearn.save_model(
-        # YOUR CODE HERE
+        sk_model=sk_pipe, path="random_forest_dir",
         input_example = X_train.iloc[:5]
     )
     ######################################
@@ -113,13 +114,14 @@ def go(args):
     run.log_artifact(artifact)
 
     # Plot feature importance
-    fig_feat_imp = plot_feature_importance(sk_pipe, processed_features)
+    names = sk_pipe["preprocessor"].named_transformers_["non_ordinal_cat"].get_feature_names_out(["neighbourhood_group"])
+    fig_feat_imp = plot_feature_importance(sk_pipe, processed_features[:1] + list(names) + processed_features[2:])
 
     ######################################
     # Here we save variable r_squared under the "r2" key
     run.summary['r2'] = r_squared
     # Now save the variable mae under the key "mae".
-    # YOUR CODE HERE
+    run.summary["mae"] = mae
     ######################################
 
     # Upload to W&B the feture importance visualization
@@ -162,7 +164,7 @@ def get_inference_pipeline(rf_config, max_tfidf_features):
     # 1 - A SimpleImputer(strategy="most_frequent") to impute missing values
     # 2 - A OneHotEncoder() step to encode the variable
     non_ordinal_categorical_preproc = make_pipeline(
-        # YOUR CODE HERE
+        SimpleImputer(strategy="most_frequent"), OneHotEncoder(handle_unknown="ignore")
     )
     ######################################
 
@@ -189,7 +191,7 @@ def get_inference_pipeline(rf_config, max_tfidf_features):
     )
 
     # Some minimal NLP for the "name" column
-    reshape_to_1d = FunctionTransformer(np.reshape, kw_args={"newshape": -1})
+    reshape_to_1d = FunctionTransformer(np.ravel)
     name_tfidf = make_pipeline(
         SimpleImputer(strategy="constant", fill_value=""),
         reshape_to_1d,
@@ -225,7 +227,7 @@ def get_inference_pipeline(rf_config, max_tfidf_features):
 
     sk_pipe = Pipeline(
         steps =[
-        # YOUR CODE HERE
+        ("preprocessor", preprocessor), ("random_forest", random_forest)
         ]
     )
 
@@ -289,3 +291,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     go(args)
+

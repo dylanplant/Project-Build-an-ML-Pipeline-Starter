@@ -49,47 +49,34 @@ def go(config: DictConfig):
                 },
             )
 
+        c, m = config.etl, config.modeling
+        prices = dict(min_price=c.min_price, max_price=c.max_price)
+        split = dict(stratify_by=m.stratify_by, random_seed=m.random_seed)
+        components = config.main.components_repository
+
+        def run(path, **kwargs):
+            mlflow.run(path, "main", env_manager="conda", parameters=kwargs)
+
         if "basic_cleaning" in active_steps:
-            ##################
-            # Implement here #
-            ##################
-            pass
-
+            run("src/basic_cleaning", input_artifact="sample.csv:latest",
+                output_artifact="clean_sample.csv", output_type="clean_data",
+                output_description="Clean_NYC_listings", **prices)
         if "data_check" in active_steps:
-            ##################
-            # Implement here #
-            ##################
-            pass
-
+            run("src/data_check", csv="clean_sample.csv:latest",
+                ref="clean_sample.csv:reference", kl_threshold=config.data_check.kl_threshold, **prices)
         if "data_split" in active_steps:
-            ##################
-            # Implement here #
-            ##################
-            pass
-
+            run(f"{components}/train_val_test_split", input="clean_sample.csv:latest",
+                test_size=m.test_size, **split)
         if "train_random_forest" in active_steps:
-
-            # NOTE: we need to serialize the random forest configuration into JSON
-            rf_config = os.path.abspath("rf_config.json")
-            with open(rf_config, "w+") as fp:
-                json.dump(dict(config["modeling"]["random_forest"].items()), fp)  # DO NOT TOUCH
-
-            # NOTE: use the rf_config we just created as the rf_config parameter for the train_random_forest
-            # step
-
-            ##################
-            # Implement here #
-            ##################
-
-            pass
-
+            path = os.path.join(tmp_dir, "rf_config.json")
+            with open(path, "w") as stream:
+                json.dump(dict(m.random_forest), stream)
+            run("src/train_random_forest", trainval_artifact="trainval_data.csv:latest",
+                val_size=m.val_size, rf_config=path, max_tfidf_features=m.max_tfidf_features,
+                output_artifact="random_forest_export", **split)
         if "test_regression_model" in active_steps:
-
-            ##################
-            # Implement here #
-            ##################
-
-            pass
+            run(f"{components}/test_regression_model", mlflow_model="random_forest_export:prod",
+                test_dataset="test_data.csv:latest")
 
 
 if __name__ == "__main__":

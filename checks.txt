@@ -1,0 +1,2 @@
+Sample 1: all six checks passed for 19,001 rows.
+Sample 2: all six checks passed for 46,427 rows.

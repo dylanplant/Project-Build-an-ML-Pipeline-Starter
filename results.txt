@@ -1,0 +1,9 @@
+sample 1 20000 19001
+10 100 validation MAE 34.4319
+10 200 validation MAE 34.4046
+50 100 validation MAE 34.1963
+50 200 validation MAE 34.1843
+(50, 200) test MAE 33.846924076517
+sample 2 48895 46427
+50 200 validation MAE 32.4271
+(50, 200) test MAE 33.67065155733278
