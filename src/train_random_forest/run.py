@@ -111,7 +111,10 @@ def go(args):
         metadata = rf_config
     )
     artifact.add_dir('random_forest_dir')
-    run.log_artifact(artifact)
+    run.log_artifact(artifact).wait()
+    if os.getenv("NYC_SCORE_FILE"):
+        with open(os.environ["NYC_SCORE_FILE"], "w") as handle:
+            json.dump({"mae": float(mae), "artifact": f"{run.entity}/{run.project}/{args.output_artifact}:{artifact.version}"}, handle)
 
     # Plot feature importance
     names = sk_pipe["preprocessor"].named_transformers_["non_ordinal_cat"].get_feature_names_out(["neighbourhood_group"])

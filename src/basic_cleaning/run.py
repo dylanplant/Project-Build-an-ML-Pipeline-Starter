@@ -1,5 +1,6 @@
 """Clean rental prices, dates and geographic coordinates."""
 import argparse
+import os
 import pandas as pd
 import wandb
 
@@ -16,7 +17,11 @@ def go(args):
         artifact = wandb.Artifact(args.output_artifact, type=args.output_type,
                                   description=args.output_description)
         artifact.add_file("clean_sample.csv")
-        run.log_artifact(artifact)
+        aliases = ["latest"]
+        if os.getenv("NYC_REFERENCE") == "1":
+            aliases.append("reference")
+        run.log_artifact(artifact, aliases=aliases).wait()
+        print("W&B run:", run.url)
 
 
 if __name__ == "__main__":

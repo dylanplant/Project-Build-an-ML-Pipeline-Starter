@@ -40,12 +40,12 @@ def go(config: DictConfig):
             _ = mlflow.run(
                 f"{config['main']['components_repository']}/get_data",
                 "main",
-                env_manager="conda",
+                env_manager=os.getenv("NYC_ENV_MANAGER", "conda"),
                 parameters={
                     "sample": config["etl"]["sample"],
                     "artifact_name": "sample.csv",
                     "artifact_type": "raw_data",
-                    "artifact_description": "Raw file as downloaded"
+                    "artifact_description": "Raw_NYC_listings"
                 },
             )
 
@@ -55,7 +55,7 @@ def go(config: DictConfig):
         components = config.main.components_repository
 
         def run(path, **kwargs):
-            mlflow.run(path, "main", env_manager="conda", parameters=kwargs)
+            mlflow.run(path, "main", env_manager=os.getenv("NYC_ENV_MANAGER", "conda"), parameters=kwargs)
 
         if "basic_cleaning" in active_steps:
             run("src/basic_cleaning", input_artifact="sample.csv:latest",

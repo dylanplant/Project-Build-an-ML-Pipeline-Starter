@@ -24,20 +24,12 @@ The final setting achieved $33.85 on the first test split. On sample 2, validati
 ## Reproduce locally
 Install requirements-local.txt in a Python 3.12 environment. Run python verify.py, python explore.py and python local_eval.py from the project root. The local evaluation uses the training component's scikit-learn pipeline. It does not create hosted artifacts.
 
-## Tracked workflow still required
-Use the supplied environment.yml with Conda and log in to W&B. Run the initial stages using the starter project's MLflow entry point.
+## Tracked release workflow
 
-    mlflow run . -P steps=download,basic_cleaning
+[Release history](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/releases)
 
-Assign reference to the initial clean_sample.csv artifact. Then run
+Run **Tracked NYC release** from GitHub Actions on the desired release tag with WANDB_API_KEY configured as an Actions secret. The job uses a shared Python environment for MLflow components. The standalone main.py entry point defaults to Conda. No key belongs in source control.
 
-    mlflow run . -P steps=data_check,data_split
-    mlflow run . -P steps=train_random_forest -P hydra_options="modeling.random_forest.max_depth=10,50 modeling.random_forest.n_estimators=100,200 -m"
-
-Compare validation MAE in W&B, assign prod to the winning random_forest_export and run
-
-    mlflow run . -P steps=test_regression_model
-
-This working copy already contains the final coordinate filter. The required GitHub release history and hosted runs have not been created. Follow the course release sequence using the initial cleaning version before introducing that filter in the update. Verify the release against sample2.csv. Include the actual public nyc_airbnb and repository links here and in the submission details.
+The workflow logs the raw and cleaned artifacts to nyc_airbnb. It assigns the reference alias only on the first sample, validates each sample, trains four candidates and assigns prod using the lowest validation MAE before testing. The second sample refreshes the model while retaining the initial reference distribution. Hosted metrics should be checked separately from the local results above.
 
 Starter and datasets: https://github.com/udacity/Project-Build-an-ML-Pipeline-Starter
