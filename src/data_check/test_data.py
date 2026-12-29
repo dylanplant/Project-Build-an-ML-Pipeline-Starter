@@ -54,7 +54,8 @@ def test_proper_boundaries(data: pd.DataFrame):
     """
     idx = data['longitude'].between(-74.25, -73.50) & data['latitude'].between(40.5, 41.2)
 
-    assert np.sum(~idx) == 0
+    invalid = data.loc[~idx, ["id", "longitude", "latitude"]]
+    assert invalid.empty, f"{len(invalid)} listings outside NYC bounds: {invalid.head().to_dict('records')}"
 
 
 def test_similar_neigh_distrib(data: pd.DataFrame, ref_data: pd.DataFrame, kl_threshold: float) -> None:

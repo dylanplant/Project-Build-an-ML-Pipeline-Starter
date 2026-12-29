@@ -1,6 +1,8 @@
 name: Tracked NYC release
 on:
   workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 concurrency: nyc-airbnb-tracking
@@ -20,7 +22,7 @@ jobs:
         run: |
           python -m compileall -q src components main.py tracked.py
           python verify.py
-      - name: Train, select and test both samples
+      - name: Run released pipeline on sample2.csv
         env:
           WANDB_API_KEY: ${{ secrets.WANDB_API_KEY }}
           WANDB_PROJECT: nyc_airbnb
@@ -30,4 +32,5 @@ jobs:
           test -n "$WANDB_API_KEY" || { echo "Missing WANDB_API_KEY repository secret"; exit 1; }
           export PYTHONPATH="$PWD/components"
           export MLFLOW_TRACKING_URI="file://$RUNNER_TEMP/mlruns"
-          python tracked.py
+          echo "Release $GITHUB_REF at $GITHUB_SHA | sample2.csv"
+          python -c 'from tracked import evaluate; evaluate(2)'
