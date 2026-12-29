@@ -1,0 +1,15 @@
+https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52574018598/job/162673275139
+
+2026-12-29T17:23:55.3746317Z Release refs/tags/2.0.2 at 55416b61e4d556a918aa59596327616d79dd31da | sample2.csv
+2026-12-29T17:24:05.4118574Z Cleaning audit: {'input_rows': 48895, 'price_eligible_rows': 46428, 'outside_bounds': 1, 'clean_rows': 46427, 'csv_format': 'UTF-8, all fields quoted, ISO calendar dates'}
+2026-12-29T17:24:05.4134858Z Excluded coordinates: [{'id': 10830083, 'latitude': 40.49979, 'longitude': -74.24084}]
+2026-12-29T17:24:16.0696727Z ======================== 6 passed, 6 warnings in 4.31s =========================
+2026-12-29T17:25:36.5512775Z Lowest validation MAE: {'mae': 32.42710314040695, 'artifact': 'dplantfootball-wgu/nyc_airbnb/random_forest_export:v15'}
+2026-12-29T17:25:44.4159513Z 2026-12-29 17:25:44,415 MAE: 33.67065155733278
+2026-12-29T17:25:46.5424914Z clean_sample.csv:v3 is both latest and reference
+2026-12-29T17:25:50.4472213Z v1 v1 46427 rows c4a8b5e24d07c140d76071c994f90cdc
+2026-12-29T17:25:50.4472873Z v2 v2 46428 rows 2409151b0bc11159424665273a820302
+2026-12-29T17:25:50.4473445Z latest v3 46427 rows e897f9bceacf23145df43d29b5bb86b5
+2026-12-29T17:25:50.4473982Z v2 rejected rows: [{'id': 10830083, 'latitude': 40.49979, 'longitude': -74.24084}]
+2026-12-29T17:25:50.4474534Z reference v3 46427 rows e897f9bceacf23145df43d29b5bb86b5
+2026-12-29T17:25:50.4475338Z Verified: all values and row order match v1 and the valid subset of v2.

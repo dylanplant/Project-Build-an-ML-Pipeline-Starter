@@ -2,7 +2,25 @@
  
 [GitHub repository](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter)
 
-[Public W&B project](https://wandb.ai/dplantfootball-wgu/nyc_airbnb) · [Verified MLflow run on release 1.0.1](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52368420810/attempts/2)
+[Public W&B project](https://wandb.ai/dplantfootball-wgu/nyc_airbnb)
+
+## Why v1 was used instead of v2, and what changed
+
+**[clean_sample.csv:v3](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/artifacts/clean_data/clean_sample.csv/v3) is the highest numbered version and carries both `latest` and `reference`.** It also has the separate `reference` tag.
+
+![W&B version overview showing v3 with latest and reference](evidence/reference-v3.jpg)
+
+A version number records creation order. An alias points to a particular version and can move. The reference is a trusted dataset for comparing the next delivery against a known distribution. Using a failed delivery as the reference would make that comparison unreliable.
+
+|Version|Rows|What happened|
+|---|---:|---|
+|v1|46,427|The original filtered second sample passed validation.|
+|v2|46,428|A later baseline replay omitted coordinate filtering. Listing 10830083 at latitude 40.49979 failed the minimum latitude of 40.5.|
+|v3|46,427|Release 2.0.2 wrote a consistently quoted CSV with an audit of excluded records. All six checks passed, and the test MAE was $33.67.|
+
+As described in Section 2, W&B reuses an existing artifact when the filename and content are identical. Restoring the filter in 2.0.1 produced the same file as v1, so the aliases returned to v1 even though v2 had a higher number. Release 2.0.2 changed the CSV serialization while preserving all validated field values and row order. It checked the incoming data against the previous reference before promoting v3. On the next delivery, compare the new sample against v3 before updating the reference.
+
+The [version audit](audit_versions.py) downloaded the saved versions and verified that v3 equals v1 and the valid subset of v2. Both aliases resolved to the same v3 digest. [GitHub Actions job](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52574018598/job/162673275139) · [Log excerpt](evidence/reference-v3.txt)
 
 ## Reviewer evidence for sample2.csv
 
@@ -12,7 +30,6 @@ The original 1.x releases already filtered coordinates. The 2.x series replays t
 2. The corrected cleaning component filters both coordinates and retains 46,427 listings. The boundary test and source data are unchanged. The [cleaning function](src/basic_cleaning/run.py) documents all six fields of its typed argparse namespace.
 
 3. [Corrected release 2.0.1 job](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567834300/job/162651736125) passed all six checks, retrained the model and achieved $33.67 test MAE. [Timestamped excerpts from both jobs](evidence/sample2-actions.txt) preserve the failing assertion and passing result.
-4. [clean_sample.csv v1](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/artifacts/clean_data/clean_sample.csv/v1) has both **latest** and **reference** aliases and a **reference** tag. Version v2 contains the failed baseline data. Reapplying the coordinate filter restored the same content as v1, so v1 is the validated latest artifact.
 
 ## Original tracked results
 
