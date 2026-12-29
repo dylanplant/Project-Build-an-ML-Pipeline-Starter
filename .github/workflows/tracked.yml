@@ -34,3 +34,4 @@ jobs:
           export MLFLOW_TRACKING_URI="file://$RUNNER_TEMP/mlruns"
           echo "Release $GITHUB_REF at $GITHUB_SHA | sample2.csv"
           python -c 'from tracked import evaluate; evaluate(2)'
+          python audit_versions.py

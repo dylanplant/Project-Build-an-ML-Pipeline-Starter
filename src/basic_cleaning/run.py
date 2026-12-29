@@ -1,5 +1,6 @@
 """Clean rental prices, dates and geographic coordinates."""
 import argparse
+import csv
 import os
 import pandas as pd
 import wandb
@@ -22,14 +23,30 @@ def go(args: argparse.Namespace) -> None:
     """
     with wandb.init(job_type="basic_cleaning", config=vars(args)) as run:
         df = pd.read_csv(run.use_artifact(args.input_artifact).file())
-        keep = (df.price.between(args.min_price, args.max_price)
-                & df.longitude.between(-74.25, -73.50)
-                & df.latitude.between(40.5, 41.2))
-        df = df.loc[keep].copy()
+        priced = df.loc[df.price.between(args.min_price, args.max_price)]
+        in_bounds = (priced.longitude.between(-74.25, -73.50)
+                     & priced.latitude.between(40.5, 41.2))
+        rejected = priced.loc[~in_bounds, ["id", "latitude", "longitude"]]
+        audit = {
+            "input_rows": len(df),
+            "price_eligible_rows": len(priced),
+            "outside_bounds": len(rejected),
+            "clean_rows": int(in_bounds.sum()),
+            "csv_format": "UTF-8, all fields quoted, ISO calendar dates",
+        }
+        print("Cleaning audit:", audit, flush=True)
+        print("Excluded coordinates:", rejected.head(10).to_dict("records"), flush=True)
+        df = priced.loc[in_bounds].copy()
         df["last_review"] = pd.to_datetime(df.last_review)
-        df.to_csv("clean_sample.csv", index=False)
+        # Quote every field consistently, including titles with commas and newlines.
+        df.to_csv("clean_sample.csv", index=False, quoting=csv.QUOTE_ALL,
+                  date_format="%Y-%m-%d", encoding="utf-8", lineterminator="\n")
+        restored = pd.read_csv("clean_sample.csv")
+        if restored.id.tolist() != df.id.tolist() or list(restored) != list(df):
+            raise ValueError("CSV round trip changed listing IDs, order or schema")
+        run.summary.update(audit)
         artifact = wandb.Artifact(args.output_artifact, type=args.output_type,
-                                  description=args.output_description)
+                                  description=args.output_description, metadata=audit)
         artifact.add_file("clean_sample.csv")
         aliases = ["latest"]
         if os.getenv("NYC_REFERENCE") == "1":
