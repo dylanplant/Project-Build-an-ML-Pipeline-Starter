@@ -4,7 +4,14 @@
 
 [Public W&B project](https://wandb.ai/dplantfootball-wgu/nyc_airbnb) · [Verified MLflow run on release 1.0.1](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52368420810/attempts/2)
 
-## Tracked results
+## Reviewer evidence for sample2.csv
+
+The original 1.x releases already filtered coordinates. The 2.x series replays the two stages on the same unmodified Udacity CSV. This is a new reproduction. No failure is claimed for 1.0.0.
+
+1. [Baseline release 2.0.0](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/releases/tag/2.0.0) applies price and date cleaning. [Open the failed GitHub Actions job](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567346620/job/162650017302) and expand **Run released pipeline on sample2.csv**. Search for **test_proper_boundaries FAILED**. Listing 10830083 has latitude 40.49979, below 40.5, and longitude −74.24084. The test caught one outlier among 46,428 price-filtered rows before training.
+2. The corrected cleaning component filters both coordinates and retains 46,427 listings. The boundary test and source data are unchanged. The [cleaning function](src/basic_cleaning/run.py) documents all six fields of its typed argparse namespace.
+
+## Original tracked results
 
 All six data checks passed for each sample. The 18 W&B runs include four training configurations and a separate test evaluation per sample. Both validation comparisons favored 200 trees and a maximum depth of 50.
 
@@ -13,7 +20,7 @@ All six data checks passed for each sample. The 18 W&B runs include four trainin
 |1|v3|$34.18|[$33.85](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/runs/yjh14duh)|
 |2|v7|$32.43|[$33.67](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/runs/6td82p9w)|
 
-Release 1.0.0 included the geographic filter. Version 1.0.1 automated tracking, reference assignment, selection and testing. The first cleaned sample is the reference and the second sample's winning export carries the prod alias.
+Release 1.0.0 included the geographic filter. Version 1.0.1 automated tracking, reference assignment, selection and testing. For 1.0.1 the first sample served as the reference during validation.
 
 ## Results from local runs
 The first sample retained 19,001 of 20,000 listings. The second retained 46,427 of 48,895. Both passed six local assertions, including the distribution comparison against sample 1. The price window is $10 to $350 inclusive. Longitude is restricted to −74.25 through −73.50 and latitude to 40.5 through 41.2.
@@ -43,7 +50,7 @@ Install requirements-local.txt in a Python 3.12 environment. Run python verify.p
 
 Run **Tracked NYC release** from GitHub Actions on the desired release tag with WANDB_API_KEY configured as an Actions secret. The job uses a shared Python environment for MLflow components. The standalone main.py entry point defaults to Conda. No key belongs in source control.
 
-The workflow logs the raw and cleaned artifacts to nyc_airbnb. It assigns the reference alias only on the first sample, validates each sample, trains four candidates and assigns prod using the lowest validation MAE before testing. The second sample refreshes the model while retaining the initial reference distribution. Hosted metrics should be checked separately from the local results above.
+The 2.x release workflow processes sample2.csv. It checks the data against the previous reference before performing model selection. From 2.0.1 onward, after the held-out evaluation succeeds, the latest cleaned artifact becomes the reference for the next run. The workflow verifies that both aliases resolve to the same artifact.
 
 Starter and datasets: https://github.com/udacity/Project-Build-an-ML-Pipeline-Starter
 

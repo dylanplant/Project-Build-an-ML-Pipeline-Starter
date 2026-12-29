@@ -1,4 +1,4 @@
-"""Clean rental prices and dates before geographic validation."""
+"""Clean rental prices, dates and geographic coordinates."""
 import argparse
 import os
 import pandas as pd
@@ -22,7 +22,9 @@ def go(args: argparse.Namespace) -> None:
     """
     with wandb.init(job_type="basic_cleaning", config=vars(args)) as run:
         df = pd.read_csv(run.use_artifact(args.input_artifact).file())
-        keep = df.price.between(args.min_price, args.max_price)
+        keep = (df.price.between(args.min_price, args.max_price)
+                & df.longitude.between(-74.25, -73.50)
+                & df.latitude.between(40.5, 41.2))
         df = df.loc[keep].copy()
         df["last_review"] = pd.to_datetime(df.last_review)
         df.to_csv("clean_sample.csv", index=False)

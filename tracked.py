@@ -36,6 +36,17 @@ def evaluate(sample):
         artifact.aliases.append("prod")
         artifact.save()
     execute(sample, "test_regression_model")
+    # Promote only after the incoming sample passed against the prior reference.
+    if sample == 2:
+        project = winner["artifact"].rsplit("/", 1)[0]
+        clean = wandb.Api().artifact(f"{project}/clean_sample.csv:latest")
+        if "reference" not in clean.aliases:
+            clean.aliases.append("reference")
+            clean.save()
+        verified = wandb.Api().artifact(f"{project}/clean_sample.csv:reference")
+        if verified.id != clean.id:
+            raise RuntimeError("Reference did not resolve to the validated version")
+        print(f"clean_sample.csv:{clean.version} is both latest and reference")
 
 
 if __name__ == "__main__":
