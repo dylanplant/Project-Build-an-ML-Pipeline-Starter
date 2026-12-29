@@ -11,6 +11,9 @@ The original 1.x releases already filtered coordinates. The 2.x series replays t
 1. [Baseline release 2.0.0](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/releases/tag/2.0.0) applies price and date cleaning. [Open the failed GitHub Actions job](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567346620/job/162650017302) and expand **Run released pipeline on sample2.csv**. Search for **test_proper_boundaries FAILED**. Listing 10830083 has latitude 40.49979, below 40.5, and longitude −74.24084. The test caught one outlier among 46,428 price-filtered rows before training.
 2. The corrected cleaning component filters both coordinates and retains 46,427 listings. The boundary test and source data are unchanged. The [cleaning function](src/basic_cleaning/run.py) documents all six fields of its typed argparse namespace.
 
+3. [Corrected release 2.0.1 job](https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567834300/job/162651736125) passed all six checks, retrained the model and achieved $33.67 test MAE. [Timestamped excerpts from both jobs](evidence/sample2-actions.txt) preserve the failing assertion and passing result.
+4. [clean_sample.csv v1](https://wandb.ai/dplantfootball-wgu/nyc_airbnb/artifacts/clean_data/clean_sample.csv/v1) has both **latest** and **reference** aliases and a **reference** tag. Version v2 contains the failed baseline data. Reapplying the coordinate filter restored the same content as v1, so v1 is the validated latest artifact.
+
 ## Original tracked results
 
 All six data checks passed for each sample. The 18 W&B runs include four training configurations and a separate test evaluation per sample. Both validation comparisons favored 200 trees and a maximum depth of 50.

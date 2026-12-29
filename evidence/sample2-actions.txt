@@ -1,0 +1,17 @@
+GitHub Actions log excerpt | https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567346620/job/162650017302
+2026-12-29T16:47:58.1596566Z Release refs/tags/2.0.0 at d7314d6b03bd0b9c17b5048baa940b8b69a9239c | sample2.csv
+2026-12-29T16:48:02.1149003Z 2026-12-29 16:48:02,114 Returning sample sample2.csv
+2026-12-29T16:48:16.8965385Z test_data.py::test_proper_boundaries FAILED                              [ 50%]
+2026-12-29T16:48:18.3463707Z E       AssertionError: 1 listings outside NYC bounds: [{'id': 10830083, 'longitude': -74.24084, 'latitude': 40.49979}]
+2026-12-29T16:48:18.3470682Z FAILED test_data.py::test_proper_boundaries - AssertionError: 1 listings outside NYC bounds: [{'id': 10830083, 'longitude': -74.24084, 'latitude': 40.49979}]
+2026-12-29T16:48:18.3471899Z =================== 1 failed, 5 passed, 6 warnings in 3.97s ====================
+2026-12-29T16:48:19.9795491Z ##[error]Process completed with exit code 1.
+
+GitHub Actions log excerpt | https://github.com/dylanplant/Project-Build-an-ML-Pipeline-Starter/actions/runs/52567834300/job/162651736125
+2026-12-29T16:50:34.8570817Z Release refs/tags/2.0.1 at 75cc1c4c69a8d007bc5bb9b3ab9fbad0de043434 | sample2.csv
+2026-12-29T16:50:39.4496600Z 2026-12-29 16:50:39,449 Returning sample sample2.csv
+2026-12-29T16:50:53.6272388Z test_data.py::test_proper_boundaries PASSED                              [ 50%]
+2026-12-29T16:50:54.6987065Z ======================== 6 passed, 6 warnings in 4.37s =========================
+2026-12-29T16:52:13.5433324Z Lowest validation MAE: {'mae': 32.42710314040695, 'artifact': 'dplantfootball-wgu/nyc_airbnb/random_forest_export:v11'}
+2026-12-29T16:52:21.4362209Z 2026-12-29 16:52:21,436 MAE: 33.670651557332796
+2026-12-29T16:52:23.2941257Z clean_sample.csv:v1 is both latest and reference
